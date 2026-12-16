@@ -17,27 +17,40 @@ just one settings file and a Python script.
 - `build.py` — reads `settings.json`, fills in the templates, and writes out
   the real `index.html` plus one HTML file per page you listed.
 
-## Using it
+## Using it — the GUI (easiest)
 
 1. Clone this repo.
-2. `pip install -r requirements.txt`
-3. Edit `settings.json` with your own name, email, links, and pages. Each
-   entry in `"pages"` becomes its own page (e.g. `"slug": "projects"` →
-   `projects.html`), with its own background color, an optional sticky note,
-   and a list of icons that link wherever you want (a GitHub repo, a live
-   project, a download, etc).
-4. Add your own `resume.pdf` to the repo root (the home page's resume icon
-   links to it directly — no settings needed for that part).
-5. Run:
-   ```
-   python build.py
-   ```
-   This generates `index.html` and one file per page in `settings.json`.
-6. Push everything — including the generated HTML — to GitHub, then turn on
-   GitHub Pages for the repo (Settings → Pages → deploy from the `main`
-   branch). The included `.nojekyll` file tells GitHub Pages to serve the
-   files as-is, since they're already plain HTML.
+2. Open `setup.html` in a browser. Fastest way to avoid browser quirks with
+   local files: run `python -m http.server` in this folder and open
+   `http://localhost:8000/setup.html` — opening the file directly
+   (`file://...`) also works, it just can't pre-load your existing
+   `settings.json` into the form, and you may need to approve more than one
+   download in the browser's prompt.
+3. Fill in your name, links, and pages (add as many as you like — each one
+   gets its own icon on the home page and its own file).
+4. Click **Generate site files**. Your browser downloads the finished
+   `index.html`, one file per page, and an updated `settings.json`.
+5. Move those downloaded files into this folder, replacing the old copies,
+   then add your own `resume.pdf` to the repo root (the home page's resume
+   icon links to it directly — no settings needed for that part).
+6. Commit and push. Then turn on GitHub Pages for the repo (Settings → Pages
+   → deploy from the `main` branch). The included `.nojekyll` file tells
+   GitHub Pages to serve the files as-is, since they're already plain HTML.
 
-Whenever you want to change your info or add a page, edit `settings.json` (or
-the files in `templates/` for structural changes), re-run `python build.py`,
-and push again.
+Re-open `setup.html` any time you want to change your info or add a page —
+it'll preload your current settings if you're serving it over `http://`.
+
+## Using it — the command line (alternative)
+
+Prefer editing a file directly over a form? Do the same thing with Python
+instead of the browser:
+
+1. `pip install -r requirements.txt`
+2. Edit `settings.json` by hand (same fields the GUI form has).
+3. Run `python build.py` to generate `index.html` and one file per page.
+4. Commit and push, same as above.
+
+Both routes produce the same files from the same `settings.json` shape —
+use whichever is easier in the moment. `templates/*.html.j2` are the Jinja2
+templates `build.py` uses; `js/site-builder.js` is the equivalent logic for
+`setup.html`. If you change the page's structure, keep both in sync.

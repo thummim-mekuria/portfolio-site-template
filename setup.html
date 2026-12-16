@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Set up your site</title>
+<style>
+    :root { color-scheme: light; }
+    * { box-sizing: border-box; }
+    body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 32px 20px 80px;
+        background: #f5f5f7;
+        color: #1a1a1a;
+    }
+    h1 { font-size: 26px; margin-bottom: 4px; }
+    p.lead { color: #555; margin-top: 0; }
+    section {
+        background: #fff;
+        border: 1px solid #ddd;
+        border-radius: 10px;
+        padding: 18px 20px;
+        margin-bottom: 18px;
+    }
+    section h2 { font-size: 16px; margin: 0 0 12px; }
+    label {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        color: #444;
+        margin: 10px 0 4px;
+    }
+    input[type="text"], input[type="email"], input[type="url"], input[type="color"] {
+        width: 100%;
+        padding: 7px 9px;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        font-size: 14px;
+    }
+    .inline { display: flex; gap: 8px; align-items: center; }
+    .inline input[type="text"] { width: auto; flex: 1; }
+    .inline input.short { flex: 0 0 60px; }
+    .row { display: flex; gap: 8px; margin-bottom: 6px; align-items: center; }
+    .row input { flex: 1; }
+    .row button, .page-block button[data-action] {
+        background: #eee;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        padding: 4px 9px;
+        font-size: 13px;
+        cursor: pointer;
+    }
+    .add-btn {
+        background: #eef3ff;
+        border: 1px solid #b7caf7;
+        color: #1d4fa8;
+        border-radius: 6px;
+        padding: 6px 12px;
+        font-size: 13px;
+        cursor: pointer;
+        margin-top: 6px;
+    }
+    .page-block {
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        padding: 14px;
+        margin-bottom: 14px;
+        background: #fafafa;
+    }
+    .page-block-header { display: flex; justify-content: space-between; align-items: center; }
+    .page-block-header b { font-size: 14px; }
+    .remove-page-btn {
+        background: #fff0f0;
+        border: 1px solid #f0b0b0;
+        color: #a02020;
+        border-radius: 6px;
+        padding: 4px 10px;
+        font-size: 13px;
+        cursor: pointer;
+    }
+    .page-note-fields { margin-top: 8px; padding-left: 10px; border-left: 3px solid #eee; }
+    #submit-btn {
+        background: #1d4fa8;
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        padding: 12px 20px;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        width: 100%;
+    }
+    #submit-btn:active { background: #163d82; }
+    #status {
+        margin-top: 14px;
+        font-size: 14px;
+        white-space: pre-wrap;
+        line-height: 1.5;
+    }
+    #status.ok { color: #1a7a3a; }
+    #status.err { color: #a02020; }
+    .hint { font-size: 12px; color: #777; margin-top: 2px; }
+</style>
+</head>
+<body>
+
+<h1>Set up your site</h1>
+<p class="lead">Fill this in, click "Generate site files" at the bottom, and your
+browser will download the finished <code>index.html</code>, one file per page,
+and an updated <code>settings.json</code>. Drop those into this folder
+(replacing the existing ones), then commit and push.</p>
+
+<form id="setup-form">
+
+<section>
+    <h2>About you</h2>
+    <label for="f-name">Name</label>
+    <input type="text" id="f-name" required>
+
+    <label for="f-email">Email</label>
+    <input type="email" id="f-email" required>
+
+    <label for="f-linkedin">LinkedIn URL</label>
+    <input type="url" id="f-linkedin">
+
+    <label for="f-github">GitHub URL</label>
+    <input type="url" id="f-github">
+
+    <label for="f-bg">Home page background (any CSS color, e.g. <code>#2a5a96</code>)</label>
+    <input type="text" id="f-bg" required>
+</section>
+
+<section>
+    <h2>Home page sticky note</h2>
+    <label for="f-note-title">Note title</label>
+    <input type="text" id="f-note-title" value="contact info">
+    <label>Extra rows (shown above email/linkedin/github)</label>
+    <div class="row-group" id="note-rows"></div>
+    <button type="button" class="add-btn" data-action="add-note-row">+ add row</button>
+    <p class="hint">email, linkedin and github are added automatically below these.</p>
+</section>
+
+<section>
+    <h2>Pages</h2>
+    <p class="hint">Each page becomes its own file (e.g. slug "projects" → projects.html) and
+    gets its own icon on the home page.</p>
+    <div id="pages"></div>
+    <button type="button" class="add-btn" data-action="add-page">+ add page</button>
+</section>
+
+<button type="submit" id="submit-btn">Generate site files</button>
+<div id="status"></div>
+
+</form>
+
+<script src="js/site-builder.js"></script>
+<script>
+const defaultSettings = {
+    name: "Your Name",
+    email: "you@example.com",
+    linkedin: "https://www.linkedin.com/in/you",
+    github: "https://github.com/you",
+    background_color: "#2a5a96",
+    sticky_note: { title: "contact info", rows: [] },
+    pages: [
+        {
+            slug: "projects", label: "projects", emoji: "🚀", background_color: "#05050a",
+            note: { title: "about these projects", rows: [["note:", "edit and re-generate to change this text"]] },
+            icons: [{ emoji: "⭐", label: "example project", url: "https://github.com/you/example-project" }]
+        },
+        {
+            slug: "tools", label: "tools", emoji: "🧰", background_color: "#1a1a2e",
+            note: null,
+            icons: [{ emoji: "🧩", label: "example tool", url: "https://github.com/you/example-tool" }]
+        }
+    ]
+};
+
+function rowHtml(label, value) {
+    return `<div class="row">
+        <input type="text" class="row-label" placeholder="label (e.g. role:)" value="${escapeAttr(label)}">
+        <input type="text" class="row-value" placeholder="value" value="${escapeAttr(value)}">
+        <button type="button" data-action="remove-row">×</button>
+    </div>`;
+}
+
+function iconRowHtml(icon) {
+    return `<div class="row">
+        <input type="text" class="icon-emoji" placeholder="emoji" style="flex:0 0 50px" value="${escapeAttr(icon.emoji)}">
+        <input type="text" class="icon-label" placeholder="label" value="${escapeAttr(icon.label)}">
+        <input type="url" class="icon-url" placeholder="https://..." value="${escapeAttr(icon.url)}">
+        <button type="button" data-action="remove-row">×</button>
+    </div>`;
+}
+
+function pageBlockHtml(page) {
+    const hasNote = !!page.note;
+    const noteTitle = hasNote ? page.note.title : "";
+    const noteRows = hasNote ? page.note.rows : [];
+    return `<div class="page-block" data-page>
+        <div class="page-block-header">
+            <b>Page</b>
+            <button type="button" class="remove-page-btn" data-action="remove-page">remove page</button>
+        </div>
+        <label>Slug (becomes &lt;slug&gt;.html)</label>
+        <input type="text" class="page-slug" value="${escapeAttr(page.slug)}">
+        <label>Label (shown on its icon and in the menu bar)</label>
+        <input type="text" class="page-label" value="${escapeAttr(page.label)}">
+        <div class="inline">
+            <div style="flex:1">
+                <label>Emoji (for its home-page icon)</label>
+                <input type="text" class="page-emoji" value="${escapeAttr(page.emoji)}">
+            </div>
+            <div style="flex:1">
+                <label>Background (CSS color)</label>
+                <input type="text" class="page-bg" value="${escapeAttr(page.background_color)}">
+            </div>
+        </div>
+        <label><input type="checkbox" class="page-has-note" ${hasNote ? "checked" : ""} style="width:auto;display:inline-block;margin-right:6px">include a sticky note on this page</label>
+        <div class="page-note-fields" style="display:${hasNote ? "block" : "none"}">
+            <label>Note title</label>
+            <input type="text" class="page-note-title" value="${escapeAttr(noteTitle)}">
+            <label>Note rows</label>
+            <div class="page-note-rows">${noteRows.map(([l, v]) => rowHtml(l, v)).join("")}</div>
+            <button type="button" class="add-btn" data-action="add-page-note-row">+ add note row</button>
+        </div>
+        <label style="margin-top:14px">Icons on this page</label>
+        <div class="page-icons">${page.icons.map(iconRowHtml).join("")}</div>
+        <button type="button" class="add-btn" data-action="add-icon">+ add icon</button>
+    </div>`;
+}
+
+function escapeAttr(s) {
+    return String(s == null ? "" : s).replace(/"/g, "&quot;");
+}
+
+function fillForm(settings) {
+    document.getElementById("f-name").value = settings.name;
+    document.getElementById("f-email").value = settings.email;
+    document.getElementById("f-linkedin").value = settings.linkedin;
+    document.getElementById("f-github").value = settings.github;
+    document.getElementById("f-bg").value = settings.background_color;
+    document.getElementById("f-note-title").value = settings.sticky_note.title;
+
+    const noteRows = document.getElementById("note-rows");
+    noteRows.innerHTML = (settings.sticky_note.rows || []).map(([l, v]) => rowHtml(l, v)).join("");
+
+    const pages = document.getElementById("pages");
+    pages.innerHTML = (settings.pages || []).map(pageBlockHtml).join("");
+}
+
+// try to preload the repo's current settings.json (only works when served over
+// http/https - e.g. `python -m http.server` - not when opened as a file:// page)
+fetch("settings.json").then(r => r.ok ? r.json() : Promise.reject())
+    .then(fillForm)
+    .catch(() => fillForm(defaultSettings));
+
+// one delegated click handler for every add/remove button
+document.addEventListener("click", e => {
+    const action = e.target.dataset && e.target.dataset.action;
+    if (!action) return;
+
+    if (action === "add-note-row") {
+        document.getElementById("note-rows").insertAdjacentHTML("beforeend", rowHtml("", ""));
+    } else if (action === "remove-row") {
+        e.target.closest(".row").remove();
+    } else if (action === "add-page") {
+        document.getElementById("pages").insertAdjacentHTML("beforeend", pageBlockHtml({
+            slug: "new-page", label: "new page", emoji: "✨", background_color: "#111",
+            note: null, icons: [{ emoji: "🔗", label: "link", url: "https://" }]
+        }));
+    } else if (action === "remove-page") {
+        e.target.closest(".page-block").remove();
+    } else if (action === "add-page-note-row") {
+        e.target.previousElementSibling.insertAdjacentHTML("beforeend", rowHtml("", ""));
+    } else if (action === "add-icon") {
+        e.target.previousElementSibling.insertAdjacentHTML("beforeend", iconRowHtml({ emoji: "", label: "", url: "" }));
+    }
+});
+
+document.addEventListener("change", e => {
+    if (e.target.classList.contains("page-has-note")) {
+        const fields = e.target.closest(".page-block").querySelector(".page-note-fields");
+        fields.style.display = e.target.checked ? "block" : "none";
+    }
+});
+
+function readRows(container) {
+    return [...container.querySelectorAll(".row")].map(row => [
+        row.querySelector(".row-label").value,
+        row.querySelector(".row-value").value
+    ]);
+}
+
+function readIcons(container) {
+    return [...container.querySelectorAll(".row")].map(row => ({
+        emoji: row.querySelector(".icon-emoji").value,
+        label: row.querySelector(".icon-label").value,
+        url: row.querySelector(".icon-url").value
+    }));
+}
+
+function collectSettings() {
+    const pages = [...document.querySelectorAll(".page-block")].map(block => {
+        const hasNote = block.querySelector(".page-has-note").checked;
+        return {
+            slug: block.querySelector(".page-slug").value.trim(),
+            label: block.querySelector(".page-label").value.trim(),
+            emoji: block.querySelector(".page-emoji").value.trim(),
+            background_color: block.querySelector(".page-bg").value.trim(),
+            note: hasNote ? {
+                title: block.querySelector(".page-note-title").value.trim(),
+                rows: readRows(block.querySelector(".page-note-rows"))
+            } : null,
+            icons: readIcons(block.querySelector(".page-icons"))
+        };
+    });
+
+    return {
+        name: document.getElementById("f-name").value.trim(),
+        email: document.getElementById("f-email").value.trim(),
+        linkedin: document.getElementById("f-linkedin").value.trim(),
+        github: document.getElementById("f-github").value.trim(),
+        background_color: document.getElementById("f-bg").value.trim(),
+        sticky_note: {
+            title: document.getElementById("f-note-title").value.trim(),
+            rows: readRows(document.getElementById("note-rows"))
+        },
+        pages
+    };
+}
+
+function download(filename, content, type) {
+    const blob = new Blob([content], { type: type || "text/html" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+document.getElementById("setup-form").addEventListener("submit", e => {
+    e.preventDefault();
+    const status = document.getElementById("status");
+    try {
+        const settings = collectSettings();
+        const files = ["settings.json", "index.html"];
+        download("settings.json", JSON.stringify(settings, null, 2), "application/json");
+        setTimeout(() => download("index.html", renderIndex(settings)), 200);
+        settings.pages.forEach((page, i) => {
+            files.push(`${page.slug}.html`);
+            setTimeout(() => download(`${page.slug}.html`, renderPage(settings, page)), 400 + i * 200);
+        });
+        status.className = "ok";
+        status.textContent = "Downloaded: " + files.join(", ") +
+            "\n\nMove these into this site's folder (replacing the old copies), then:\n" +
+            "  git add -A\n  git commit -m \"Update site info\"\n  git push";
+    } catch (err) {
+        status.className = "err";
+        status.textContent = "Something went wrong: " + err.message;
+    }
+});
+</script>
+</body>
+</html>
