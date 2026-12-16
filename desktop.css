@@ -1,0 +1,260 @@
+/* shared look for the desktop-style pages (index, astrophysics, misc) */
+:root {
+    /* colors */
+    --text: #fff;
+    --menubar: rgba(10, 10, 20, 0.55);
+    --select: rgba(120, 160, 255, 0.35);
+
+    /* sizes */
+    --icon-size: 84px;
+    --cell-width: 160px;
+    --menubar-height: 50px;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html, body {
+    height: 100%;
+}
+
+body {
+    overflow: hidden;
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    user-select: none;
+}
+
+/* top menu bar */
+.menubar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: var(--menubar-height);
+    padding: 0 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 23px;
+    background: var(--menubar);
+    backdrop-filter: blur(12px);
+    z-index: 10;
+}
+
+.menubar .name {
+    font-size: 33px;
+    font-weight: 600;
+    color: var(--text);
+    text-decoration: none;
+}
+
+.menubar .path {
+    font-size: 23px;
+    font-weight: 400;
+    opacity: 0.75;
+}
+
+/* desktop */
+.desktop {
+    position: absolute;
+    inset: var(--menubar-height) 0 0 0;
+}
+
+.icon {
+    position: absolute;
+    width: var(--cell-width);
+    padding: 6px 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    color: var(--text);
+    text-decoration: none;
+    border-radius: 6px;
+    cursor: default;
+    touch-action: none;
+}
+
+.icon svg {
+    width: var(--icon-size);
+    height: var(--icon-size);
+    filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.5));
+    pointer-events: none;
+    transition: filter 0.2s ease;
+}
+
+/* an emoji can stand in for an svg icon: <div class="emoji">🌟</div> */
+.icon .emoji {
+    width: var(--icon-size);
+    height: var(--icon-size);
+    font-size: calc(var(--icon-size) * 0.8);
+    line-height: var(--icon-size);
+    text-align: center;
+    filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.5));
+    pointer-events: none;
+    transition: filter 0.2s ease;
+}
+
+.icon span {
+    font-size: 23px;
+    line-height: 1.25;
+    text-align: center;
+    padding: 1px 5px;
+    border-radius: 4px;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+}
+
+.icon.selected {
+    background: var(--select);
+}
+
+.icon.selected span {
+    background: #2f6fe0;
+    text-shadow: none;
+}
+
+/* picked up: the icon rises off the desktop and its shadow spreads out below it */
+.icon.dragging {
+    z-index: 5;
+    cursor: grabbing;
+    transform: translateY(-10px) scale(1.12) rotate(-3deg);
+    transition: transform 0.15s ease-out;
+}
+
+.icon.dragging svg,
+.icon.dragging .emoji {
+    filter: drop-shadow(0 18px 14px rgba(0, 0, 0, 0.45));
+}
+
+/* let go: the icon falls back down and settles with a small bounce */
+.icon.dropping {
+    z-index: 4;
+    animation: drop 0.35s ease-out;
+}
+
+@keyframes drop {
+    0%   { transform: translateY(-10px) scale(1.12) rotate(-3deg); }
+    55%  { transform: translateY(2px) scale(0.94, 0.9) rotate(0deg); }
+    80%  { transform: translateY(-2px) scale(1.02); }
+    100% { transform: none; }
+}
+
+.hint {
+    position: fixed;
+    bottom: 12px;
+    width: 100%;
+    text-align: center;
+    font-size: 22px;
+    color: magenta;
+    text-shadow: 0 1px 3px #000;
+}
+
+/* phones: keep the name and clock on one line */
+@media (max-width: 600px) {
+    .menubar .name {
+        font-size: 24px;
+    }
+
+    .menubar .path {
+        display: none;
+    }
+
+    .menubar #clock {
+        font-size: 16px;
+    }
+}
+
+/* sticky note: <div class="icon note">, contents readable right on the desktop */
+.icon.note {
+    width: calc(3 * var(--cell-width) - 24px);
+    margin: 4px 0 0 4px;
+    padding: 16px 20px 18px;
+    align-items: flex-start;
+    gap: 4px;
+    background: #fff27a;
+    color: #2a2a2a;
+    border-radius: 2px;
+    white-space: nowrap;
+    box-shadow: 0 10px 18px rgba(0, 0, 0, 0.35);
+    font-size: 19px;
+    line-height: 1.35;
+    cursor: grab;
+}
+
+/* a strip of tape across the top */
+.icon.note::before {
+    content: '';
+    position: absolute;
+    top: -10px;
+    left: 50%;
+    width: 90px;
+    height: 22px;
+    transform: translateX(-50%);
+    background: rgba(255, 255, 255, 0.55);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+}
+
+.icon.note b {
+    font-size: 24px;
+    margin-bottom: 2px;
+}
+
+/* label column + link column, so the links all start at the same spot */
+.icon.note .rows {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 10px;
+    row-gap: 4px;
+}
+
+/* undo the icon-label styling for the note's labels */
+.icon.note .rows span {
+    font-size: inherit;
+    line-height: inherit;
+    text-align: left;
+    padding: 0;
+    text-shadow: none;
+}
+
+.icon.note a {
+    color: #1d4fa8;
+    cursor: pointer;
+}
+
+.icon.note.selected {
+    background: #fff27a;
+}
+
+.icon.note.dragging {
+    transform: translateY(-10px) scale(1.05);
+    box-shadow: 0 24px 28px rgba(0, 0, 0, 0.35);
+}
+
+@keyframes drop-note {
+    0%   { transform: translateY(-10px) scale(1.05); }
+    70%  { transform: translateY(1px); }
+    100% { transform: none; }
+}
+
+.icon.note.dropping {
+    animation: drop-note 0.3s ease-out;
+}
+
+/* phones: keep the sticky note on screen, wrapping the long links */
+@media (max-width: 600px) {
+    .icon.note {
+        width: calc(100vw - 40px);
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+}
+
+/* "in prep" entries on a sticky note */
+.icon.note .rows .prep {
+    font-style: italic;
+    color: #6b6b6b;
+}

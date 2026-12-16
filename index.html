@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Name</title>
+    <link rel="stylesheet" href="desktop.css">
+    <style>
+        body {
+            background: #2a5a96;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="menubar">
+        <a class="name" href="index.html">Your Name</a>
+        <span id="clock"></span>
+    </div>
+
+    <!-- each icon: href = where it goes, svg <use> = which icon.
+         icons are laid out left to right across the top in the order they appear here -->
+    <div class="desktop" id="desktop">
+        <!-- sticky note: drag it by the paper, click the links to open them -->
+        <div class="icon note">
+            <b>contact info</b>
+            <div class="rows">
+                
+                <span>email:</span>    <a href="mailto:you@example.com">you@example.com</a>
+                <span>linkedin:</span> <a href="https://www.linkedin.com/in/you" target="_blank">https://www.linkedin.com/in/you</a>
+                <span>github:</span>   <a href="https://github.com/you" target="_blank">https://github.com/you</a>
+            </div>
+        </div>
+        <a class="icon" href="resume.pdf" target="_blank">
+            <svg><use href="#i-pdf"/></svg>
+            <span>resume.pdf</span>
+        </a>
+        
+        <a class="icon" href="projects.html">
+            <div class="emoji">🚀</div>
+            <span>projects</span>
+        </a>
+        
+        <a class="icon" href="tools.html">
+            <div class="emoji">🧰</div>
+            <span>tools</span>
+        </a>
+        
+    </div>
+
+    <div class="hint">click an icon to open it · drag to rearrange</div>
+
+    <script src="desktop.js"></script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ name }}</title>
+    <link rel="stylesheet" href="desktop.css">
+    <style>
+        body {
+            background: {{ background_color }};
+        }
+    </style>
+</head>
+<body>
+
+    <div class="menubar">
+        <a class="name" href="index.html">{{ name }}</a>
+        <span id="clock"></span>
+    </div>
+
+    <!-- each icon: href = where it goes, svg <use> = which icon.
+         icons are laid out left to right across the top in the order they appear here -->
+    <div class="desktop" id="desktop">
+        <!-- sticky note: drag it by the paper, click the links to open them -->
+        <div class="icon note">
+            <b>{{ sticky_note.title }}</b>
+            <div class="rows">
+                {% for label, value in sticky_note.rows %}
+                <span>{{ label }}</span> <span>{{ value }}</span>
+                {% endfor %}
+                <span>email:</span>    <a href="mailto:{{ email }}">{{ email }}</a>
+                <span>linkedin:</span> <a href="{{ linkedin }}" target="_blank">{{ linkedin }}</a>
+                <span>github:</span>   <a href="{{ github }}" target="_blank">{{ github }}</a>
+            </div>
+        </div>
+        <a class="icon" href="resume.pdf" target="_blank">
+            <svg><use href="#i-pdf"/></svg>
+            <span>resume.pdf</span>
+        </a>
+        {% for page in pages %}
+        <a class="icon" href="{{ page.slug }}.html">
+            <div class="emoji">{{ page.emoji }}</div>
+            <span>{{ page.label }}</span>
+        </a>
+        {% endfor %}
+    </div>
+
+    <div class="hint">click an icon to open it · drag to rearrange</div>
+
+    <script src="desktop.js"></script>
+</body>
+</html>

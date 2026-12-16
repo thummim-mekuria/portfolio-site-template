@@ -1,0 +1,48 @@
+{
+  "name": "Your Name",
+  "email": "you@example.com",
+  "linkedin": "https://www.linkedin.com/in/you",
+  "github": "https://github.com/you",
+  "background_color": "#2a5a96",
+
+  "sticky_note": {
+    "title": "contact info",
+    "rows": []
+  },
+
+  "pages": [
+    {
+      "slug": "projects",
+      "label": "projects",
+      "emoji": "🚀",
+      "background_color": "#05050a",
+      "note": {
+        "title": "about these projects",
+        "rows": [
+          ["note:", "edit settings.json and re-run build.py to change this text"]
+        ]
+      },
+      "icons": [
+        {
+          "emoji": "⭐",
+          "label": "example project",
+          "url": "https://github.com/you/example-project"
+        }
+      ]
+    },
+    {
+      "slug": "tools",
+      "label": "tools",
+      "emoji": "🧰",
+      "background_color": "#1a1a2e",
+      "note": null,
+      "icons": [
+        {
+          "emoji": "🧩",
+          "label": "example tool",
+          "url": "https://github.com/you/example-tool"
+        }
+      ]
+    }
+  ]
+}
