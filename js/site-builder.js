@@ -60,6 +60,10 @@ ${noteRows ? noteRows + '\n' : ''}                <span>email:</span>    <a href
             <span>resume.pdf</span>
         </a>
 ${pageIcons}
+        <a class="icon" href="setup.html">
+            <div class="emoji">⚙️</div>
+            <span>setup</span>
+        </a>
     </div>
 
     <div class="hint">click an icon to open it · drag to rearrange</div>
